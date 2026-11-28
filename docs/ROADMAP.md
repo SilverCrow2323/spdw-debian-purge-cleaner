@@ -33,3 +33,8 @@ Maintain the 1.1.x maintenance line until deletion outcome reporting and package
 
 - Verified [unit-and-self-tests run #46177103975](https://github.com/SilverCrow2323/spdw-debian-purge-cleaner/actions/runs/46177103975) on `f9757c2`; Python module compilation, unit tests and the application self-test passed.
 - This is test-runner evidence only. No cleanup was executed on the host. Mount-point protection still requires a disposable-filesystem/manual integration test before release.
+
+## Release readiness verification — 2026-11-28
+
+- Workflow evidence: https://github.com/SilverCrow2323/spdw-debian-purge-cleaner/actions/runs/46180314120.
+- The `unit-and-self-tests` job passed for the mount-point protection change. This proves the guarded host test cases, not a real deletion against a user's Debian filesystem. Keep destructive operations disabled by default and require an explicit dry-run/confirmation path.
