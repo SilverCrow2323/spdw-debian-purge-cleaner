@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased safety regressions
+
+- Add a host regression proving that both normal deletion and shred-mode deletion unlink a selected symlink without traversing or removing its external target.
+- Existing mount-boundary checks remain separate: nested mountpoints block recursive deletion rather than being treated as ordinary directories.
+
 ## 1.1.0 — first public release
 - English UI, restructured as a Python package (`spdw_purge`) with tests, CI and `.deb` packaging
 - **SCAN**: interactive squarified **treemap** (click to select, double-click to dive, UP to go back),
