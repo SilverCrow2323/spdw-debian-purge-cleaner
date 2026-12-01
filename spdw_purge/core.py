@@ -292,7 +292,19 @@ def squarify(items, x, y, w, h):
 
 
 # ------------------------------------------------------------ safe deletion
+def _has_symlink_parent(path):
+    """Refuse traversal through a symlinked parent; a final symlink may be unlinked safely."""
+    parent = os.path.dirname(os.path.abspath(path))
+    while parent and parent != os.path.dirname(parent):
+        if os.path.islink(parent):
+            return True
+        parent = os.path.dirname(parent)
+    return bool(parent and os.path.islink(parent))
+
+
 def protected(p):
+    if _has_symlink_parent(p):
+        return True
     cands = {os.path.normpath(p)}
     if not os.path.islink(p):
         cands.add(os.path.realpath(p))
