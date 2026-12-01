@@ -46,6 +46,8 @@ Built for **MX Linux (Xfce)** and works on any Debian-based distro.
 
 ## Deletion failure handling
 
+The deletion primitives also refuse paths whose parent traversal crosses a symlink, and they retain the nested-mountpoint guard. A final symlink itself can still be unlinked without following its target; deleting a file through a symlinked directory is refused.
+
 The low-level `rm_path` primitive no longer suppresses `shutil.rmtree` failures. A failed tree removal is reported as zero bytes freed and leaves the caller with a truthful failure result instead of a false success estimate. Host tests cover a simulated removal error and unlinking a directory symlink without touching its target.
 
 ## Screenshots
