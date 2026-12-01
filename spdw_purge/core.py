@@ -292,7 +292,19 @@ def squarify(items, x, y, w, h):
 
 
 # ------------------------------------------------------------ safe deletion
+def _has_symlink_parent(path):
+    """Refuse traversal through a symlinked parent; a final symlink may be unlinked safely."""
+    parent = os.path.dirname(os.path.abspath(path))
+    while parent and parent != os.path.dirname(parent):
+        if os.path.islink(parent):
+            return True
+        parent = os.path.dirname(parent)
+    return bool(parent and os.path.islink(parent))
+
+
 def protected(p):
+    if _has_symlink_parent(p):
+        return True
     cands = {os.path.normpath(p)}
     if not os.path.islink(p):
         cands.add(os.path.realpath(p))
@@ -309,6 +321,10 @@ def dangerous(p):
 
 def rm_path(p):
     """Delete a file/tree silently. Returns bytes freed (or would-be freed in dry-run)."""
+    # Keep the safety boundary inside the primitive, not only in GUI/CLI callers.
+    if protected(p):
+        audit(f"BLOCKED rm protected path: {p}")
+        return 0
     n = du(p)
     audit(f"rm {p} ({human(n)})")
     if DRY.is_set():
@@ -317,7 +333,7 @@ def rm_path(p):
         if os.path.islink(p) or not os.path.isdir(p):
             os.remove(p)
         else:
-            shutil.rmtree(p, ignore_errors=True)
+            shutil.rmtree(p)
     except OSError:
         return 0
     return n
@@ -325,6 +341,10 @@ def rm_path(p):
 
 def destroy(p, shred, log):
     """Delete with logging and optional shred. Returns bytes freed."""
+    if protected(p):
+        audit(f"BLOCKED {'shred' if shred else 'rm'} protected path: {p}")
+        log(f"[!] Refusing to delete protected path: {p}", "err")
+        return 0
     freed = du(p)
     audit(f"{'shred' if shred else 'rm'} {p} ({human(freed)})")
     if DRY.is_set():
