@@ -85,6 +85,29 @@ class CoreTests(unittest.TestCase):
         self.assertFalse(os.path.lexists(link))
         self.assertTrue(os.path.isfile(target))
 
+
+    def test_delete_primitives_refuse_symlinked_parent_traversal(self):
+        target = f"{self.d}/target"
+        link = f"{self.d}/redirect"
+        mk(f"{target}/keep.bin", b"do not delete")
+        os.symlink(target, link)
+        through_link = f"{link}/keep.bin"
+        self.assertTrue(core.protected(through_link))
+        self.assertEqual(core.rm_path(through_link), 0)
+        messages = []
+        self.assertEqual(core.destroy(through_link, False, lambda *args: messages.append(args)), 0)
+        self.assertTrue(os.path.isfile(f"{target}/keep.bin"))
+        self.assertTrue(any("protected path" in str(item) for item in messages))
+
+    def test_delete_primitives_refuse_nested_mountpoints(self):
+        target = f"{self.d}/mounted"
+        mk(f"{target}/keep.bin", b"mounted content")
+        with mock.patch.object(core.os.path, "ismount", side_effect=lambda path: path == target):
+            self.assertTrue(core.protected(target))
+            self.assertEqual(core.rm_path(target), 0)
+            self.assertEqual(core.destroy(target, False, lambda *args: None), 0)
+        self.assertTrue(os.path.isfile(f"{target}/keep.bin"))
+
     def test_real_delete(self):
         mk(f"{self.d}/gone/f.bin")
         self.assertGreater(core.destroy(f"{self.d}/gone", False, lambda *a: None), 0)
