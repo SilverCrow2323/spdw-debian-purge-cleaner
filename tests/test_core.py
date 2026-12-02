@@ -71,6 +71,15 @@ class CoreTests(unittest.TestCase):
         finally:
             core.DRY.clear()
 
+    def test_rm_path_removes_symlink_without_following_target(self):
+        target = os.path.join(self.d, "target")
+        mk(os.path.join(target, "keep.bin"))
+        alias = os.path.join(self.d, "alias")
+        os.symlink(target, alias)
+        core.rm_path(alias)
+        self.assertFalse(os.path.lexists(alias))
+        self.assertTrue(os.path.exists(os.path.join(target, "keep.bin")))
+
     def test_real_delete(self):
         mk(f"{self.d}/gone/f.bin")
         self.assertGreater(core.destroy(f"{self.d}/gone", False, lambda *a: None), 0)
@@ -159,10 +168,6 @@ class CatTests(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(target, "keep.bin")))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class MountInspectionFailureTests(unittest.TestCase):
     def test_recursive_delete_refuses_when_directory_cannot_be_inspected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -178,3 +183,6 @@ class MountInspectionFailureTests(unittest.TestCase):
             os.makedirs(target)
             with mock.patch("spdw_purge.core.os.scandir", side_effect=PermissionError("inspection denied")):
                 self.assertTrue(core._contains_nested_mount(target))
+
+if __name__ == "__main__":
+    unittest.main()
