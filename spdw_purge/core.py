@@ -320,14 +320,14 @@ def _contains_nested_mount(path):
                     try:
                         child_stat = entry.stat(follow_symlinks=False)
                     except OSError:
-                        continue
+                        return True
                     if not S.S_ISDIR(child_stat.st_mode) or S.S_ISLNK(child_stat.st_mode):
                         continue
                     if child_stat.st_dev != root_device or os.path.ismount(entry.path):
                         return True
                     stack.append(entry.path)
         except OSError:
-            continue
+            return True
     return False
 
 
