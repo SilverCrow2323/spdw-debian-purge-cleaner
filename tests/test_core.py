@@ -161,3 +161,20 @@ class CatTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MountInspectionFailureTests(unittest.TestCase):
+    def test_recursive_delete_refuses_when_directory_cannot_be_inspected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = os.path.join(directory, "tree")
+            mk(os.path.join(target, "keep.bin"))
+            with mock.patch("spdw_purge.core.os.scandir", side_effect=PermissionError("inspection denied")):
+                self.assertEqual(core.rm_path(target), 0)
+            self.assertTrue(os.path.exists(os.path.join(target, "keep.bin")))
+
+    def test_nested_mount_scan_reports_unknown_as_unsafe(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = os.path.join(directory, "tree")
+            os.makedirs(target)
+            with mock.patch("spdw_purge.core.os.scandir", side_effect=PermissionError("inspection denied")):
+                self.assertTrue(core._contains_nested_mount(target))
