@@ -46,6 +46,19 @@ def cmd_list(cats):
     print(f"\nreclaimable with --clean safe: ~{human(tot)}")
 
 
+def confirm_destructive(categories, dry_run=False, input_fn=input):
+    """Require an explicit category-specific phrase for destructive cleanup.
+
+    The --yes flag intentionally does not participate here: it may skip the
+    ordinary confirmation, but must never authorize high-risk categories.
+    """
+    keys = sorted(c.key for c in categories if c.key in DESTRUCTIVE)
+    if not keys or dry_run:
+        return True
+    phrase = "DELETE " + ",".join(keys)
+    return input_fn(f"type {phrase} to proceed: ").strip() == phrase
+
+
 def cmd_clean(cats, what, yes):
     what = what.lower()
     if what == "safe":
@@ -65,6 +78,9 @@ def cmd_clean(cats, what, yes):
     print("categories:", ", ".join(c.key for c in sel))
     if core.DRY.is_set():
         print("(dry-run: nothing will be changed)")
+    if not confirm_destructive(sel, core.DRY.is_set()):
+        print("destructive confirmation did not match; aborted.", file=sys.stderr)
+        return 1
     if not yes and not core.DRY.is_set():
         if input("type YES to proceed: ").strip() != "YES":
             print("aborted.")
