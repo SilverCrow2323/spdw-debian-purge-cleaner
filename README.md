@@ -37,7 +37,7 @@ Built for **MX Linux (Xfce)** and works on any Debian-based distro.
 ### Safety model
 
 - **Confirmation on every deletion**; dangerous targets (`/usr`, `/etc`, `/boot`, critical packages, whole `~/.cache`,
-  old kernels, MX snapshots…) require **typing a keyword**.
+  old kernels, MX snapshots…) require the category-specific phrase `DELETE <category-keys>`. This extra gate cannot be bypassed with `--yes`; DRY-RUN never prompts.
 - `/`, `/usr`, `/home`, your `$HOME`, mount points and friends are **hard-protected** and can never be deleted.
 - Essential packages are locked in APPS; removals are **simulated with `apt-get -s`** before anything happens.
 - **DRY-RUN** switch (GUI + `--dry-run`): everything is logged, nothing is touched.
